@@ -86,8 +86,8 @@
     text-transform: uppercase;
     letter-spacing: 1.5px;
     padding: 3px 8px;
-    margin-top: 10px;
-    margin-bottom: 7px;
+    margin-top: 8px;
+    margin-bottom: 6px;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -100,43 +100,9 @@
     margin-bottom: 0;
   }
 
-  /* ── Tech Sub-line ────────────────────────────────────────────── */
-  .tech-sub {
-    font-size: 8.5pt;
-    line-height: 1.5;
-    color: var(--text-secondary);
-    margin-top: 4px;
-  }
-  .tech-sub-label {
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  /* ── Leadership Highlights ────────────────────────────────────── */
-  .highlights {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px 20px;
-    font-size: 8.5pt;
-    line-height: 1.5;
-    color: var(--text);
-  }
-  .highlights li {
-    list-style: none;
-    padding-left: 10px;
-    position: relative;
-  }
-  .highlights li::before {
-    content: '▸';
-    position: absolute;
-    left: 0;
-    color: var(--accent);
-    font-weight: 700;
-  }
-
   /* ── Job Block ────────────────────────────────────────────────── */
   .job {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .job-header {
     display: flex;
@@ -165,9 +131,38 @@
     white-space: nowrap;
   }
 
+  /* ── Track Heading (dated body of work within a job) ───────────── */
+  .track {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--border);
+    margin: 5px 8px 3px 8px;
+    padding-bottom: 1px;
+  }
+  .track-name {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .track-dates {
+    font-size: 8pt;
+    color: var(--text-light);
+    white-space: nowrap;
+  }
+
+  .track-intro {
+    font-size: 8.5pt;
+    line-height: 1.4;
+    color: var(--text);
+    margin: 0 0 5px 8px;
+  }
+
   /* ── Project Block ────────────────────────────────────────────── */
   .project {
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     padding-left: 8px;
   }
   .project-name {
@@ -236,7 +231,7 @@
 <div class="header">
   <div class="header-left">
     <h1>Yifei Sun</h1>
-    <div class="tagline">Principal Software Engineer · Platform Architecture · AI Agentic Systems · 13 Years</div>
+    <div class="tagline">Principal Software Engineer · AI Agent Platforms · Distributed Systems · 13 Years</div>
   </div>
   <div class="header-right">
     (617) 922-4823<br>
@@ -248,42 +243,11 @@
 <!-- ═══════════════════ SUMMARY ═════════════════════════════════ -->
 <div class="section-title">Summary</div>
 <p class="summary">
-  Principal/Staff-level platform engineer — 13 years across 0→1 architecture, distributed systems,
-  high-traffic APIs, and cross-org technical leadership. Most recently: full-stack TypeScript agentic
-  AI platform work (MCP tool services, AI orchestration, reliability at scale), on a track record of
-  multi-team migrations, architectural standards, and mentoring to Principal scope.
+  Principal software engineer with 13 years taking distributed systems from 0→1 to production scale. At CarGurus:
+  architected the deal-builder and deposit platform that scaled to 8,000+ dealers, led backend workstreams for a
+  direct-to-consumer marketplace, modernized the highest-traffic API with ~10 teams, and now lead the backend
+  platform for a production AI shopping assistant. Mentor senior engineers to Principal-level scope.
 </p>
-
-<!-- ═══════════════════ LEADERSHIP & TECHNOLOGIES ══════════════ -->
-<div class="section-title">Leadership Highlights</div>
-<ul class="highlights">
-  <li>Led multi-team platform and API migrations involving 10+ engineering teams across 3 departments</li>
-  <li>Architected and delivered multiple 0→1 systems spanning AI/LLM integrations and service platforms</li>
-  <li>Mentored senior engineers to Principal-level scope; drove cross-org architectural impact</li>
-</ul>
-<div class="tech-sub">
-  <span class="tech-sub-label">Technologies:</span>
-  Java, Spring Boot, TypeScript, Python, Node.js · GraphQL (Netflix DGS), MCP Protocol, Agentic AI Systems ·
-  AWS, Kubernetes, Kafka, Redis, PostgreSQL, MongoDB · Microservices, Event-Driven, CQRS · Datadog, Grafana · Keycloak, SSO, OAuth 2.0
-</div>
-
-<!-- ═══════════════════ INDEPENDENT PROJECT ═════════════════════ -->
-<div class="section-title">Independent Projects</div>
-<div class="project" style="padding-left:8px;">
-  <span class="project-name">GenAI Decision &amp; Execution Platform (V2)</span>
-  <ul>
-    <li>Rebuilt the earlier decision-engine platform with a new architecture: a layered pipeline from conversational-agent intent routing and autonomous opportunity scanning through a planning engine, risk engine (guardrails, correlation, position limits), and compute engine (Greeks, IV surface, sizing, payoff analysis) — human-in-the-loop approval gates throughout, with authenticated broker-API execution including simulation mode.</li>
-    <li>Platform infrastructure: cloud Postgres with secrets in a credential vault, data snapshots enabling offline replay and P&amp;L-based strategy evaluation, a supervisor + watchdog process model with heartbeat-based crash recovery, and a webhook-driven control plane for remote deploy, status, and reporting.</li>
-    <li>Built multi-broker/multi-account execution support enabling A/B experiments in simulation mode — comparing strategies, AI models, and configuration changes against a shared baseline — plus AI token cost evaluation with consolidated dashboard reporting to prevent overspend.</li>
-  </ul>
-</div>
-<div class="project" style="padding-left:8px;">
-  <span class="project-name">GenAI Decision Engine &amp; Experimentation Platform (V1)</span>
-  <ul>
-    <li>Architected a hybrid rules + multi-path GenAI engine (fast vs. deep inference) with a policy overlay over heterogeneous telemetry, producing explainable real-time recommendations.</li>
-    <li>Built "Prompt Lab" for historical backfill, end-to-end decision simulation, offline evaluation/backtesting, and prompt/parameter search (grid &amp; Bayesian optimization) with a robust scheduler, observability, and multi-provider LLM support.</li>
-  </ul>
-</div>
 
 <!-- ═══════════════════ EXPERIENCE ══════════════════════════════ -->
 <div class="section-title">Experience</div>
@@ -291,73 +255,93 @@
 <!-- ── CarGurus ──────────────────────────────────────────────── -->
 <div class="job">
   <div class="job-header">
-    <div><span class="company">CarGurus</span><span class="role">— Principal Software Engineer / Technical Lead</span></div>
+    <div><span class="company">CarGurus</span><span class="role">— Principal Software Engineer (2021–Present) · Senior Software Engineer (2019–2021)</span></div>
     <span class="dates">Oct 2019 – Present</span>
   </div>
 
+  <div class="track"><span class="track-name">AI Agent Platform</span><span class="track-dates">2025 – Present</span></div>
+  <p class="track-intro">Backend platform tech lead for CarGurus' conversational AI shopping assistant, owning agent tools, shopper auth, reliability, and scale through a staged rollout from 10% to 100% of traffic; led the backend team (mentoring a senior engineer and an intern). Earlier, bootstrapped the company's first AI project, a ChatGPT app integration.</p>
+
   <div class="project">
-    <span class="project-name">Conversational AI Assistant — Agentic Platform Foundation (TypeScript, MCP)</span>
+    <span class="project-name">Agent Tools &amp; Shopper Identity (TypeScript, Java/Spring Boot, MCP)</span>
     <ul>
-      <li>Defined a provider- and language-agnostic chatbot architecture for a conversational AI shopping assistant; implemented the vehicle listing-details MCP contract over JSON-RPC 2.0 with schema validation, structured error handling, and full integration coverage.</li>
-      <li>Built MCP tool services that fetch from the federated GraphQL layer to expose delivery lookup, service-provider resolution, fee breakdowns, all-in pricing, and instant market-value updates — creating reusable, structured data contracts for multiple AI agents and eliminating REST/MCP duplication and data-exposure risks.</li>
+      <li>Defined a provider- and language-agnostic chatbot architecture, and implemented the listing-details MCP contract over JSON-RPC 2.0 with schema validation and structured errors.</li>
+      <li>Built and migrated Java/Spring Boot MCP tool services over the federated GraphQL layer (vehicle details, deal analysis, pricing and fees, delivery lookup, and more), including a Netflix DGS subgraph for delivery lookup, creating reusable, structured data contracts for multiple AI agents and eliminating REST/MCP duplication.</li>
+      <li>Built shopper authorization from the BFF through the AI service to a Python financing MCP server: request-scoped credentials injected only to allowlisted destinations, fail-closed, and never exposed to prompts, memory, logs, or traces.</li>
     </ul>
   </div>
 
   <div class="project">
-    <span class="project-name">Agentic Platform Reliability, Observability &amp; Performance</span>
+    <span class="project-name">Reliability, Observability &amp; Performance</span>
     <ul>
-      <li>Diagnosed MongoDB observability queries scanning 71K+ span documents and causing 30-second gateway timeouts; added compound indexes with deploy-time creation and sub-two-second validation, plus Atlas/Grafana health alerting for earlier failure detection.</li>
-      <li>Designed domain-specific circuit breakers so telemetry failures cannot stall core conversations, reducing cascading-failure risk across the platform.</li>
-      <li>Cut vehicle-search latency from 1–4 seconds to roughly 200–400 ms by parallelizing image checks, adding a bounded cache, and enforcing HTTP timeouts.</li>
+      <li>Added CPU-throttling metrics that exposed 50–70% CFS throttling at peak (4 Node.js workers sharing 1 core); right-sized the Kubernetes pods to 4 cores, cutting chat P95 latency from ~15 s to ~7 s.</li>
+      <li>Diagnosed 10–60 s chat-history latency (spikes to ~2 min) as connection-pool starvation from zombie SSE streams, ruling out query, ingress, and load-shedding causes, and added pool-checkout metrics to expose the hidden wait.</li>
+      <li>Fixed a metrics blind spot where ~70% of tool failures were recorded as successes, and added tool-level Prometheus alerts, stream-abort classification, and event-loop stall panels as rollback gates for each traffic ramp.</li>
+      <li>Added domain-specific circuit breakers so telemetry failures can't stall conversations, and cut vehicle-search latency from 1–4 s to ~200–400 ms (parallel image checks, bounded cache, HTTP timeouts).</li>
     </ul>
     <div class="metrics">
+      <div class="m">Chat P95: ~15 s → ~7 s</div>
       <div class="m">Search latency: 1–4 s → ~200–400 ms</div>
       <div class="m">Gateway timeouts: eliminated</div>
     </div>
   </div>
 
-  <div class="project compact">
-    <span class="project-name">Secure Shopper Identity &amp; Platform Migration</span>
+  <div class="project">
+    <span class="project-name">Storage &amp; Scale Readiness (MongoDB Atlas)</span>
     <ul>
-      <li>Built the shopper-authentication path (opaque session key, request-scoped context, lazy Redis token resolution, per-invocation bearer injection — credentials never exposed to prompts, memory, or logs); authored the core AI-backend migration plan (MCP tool ownership, handler decomposition, regression evaluation) with config-driven feedback routing and PII safeguards.</li>
+      <li>Led storage readiness for the traffic ramp: baselined span storage (≈95 KB avg documents, ~94% duplicated conversation input), moved reads to secondaries after validating replication-lag tolerance, and removed unused indexes and serialized runtime objects.</li>
+      <li>Closed TTL gaps on four collections (one 42 GB with no expiry). Proved via access logs, org-wide code search, and framework internals that a 79 GB duplicate-score collection (~⅓ of the database) had no readers, then stopped its writes and dropped it, cutting projected storage at 50% traffic from 78–90% of cluster max to ~50%.</li>
+      <li>Switched span export from insert-plus-full-document-update (≈84% of all database writes, ≈24 of 30 GB/day rewritten) to insert-only, halving span write operations ahead of full rollout.</li>
     </ul>
+    <div class="metrics">
+      <div class="m">Database size: −⅓</div>
+      <div class="m">Span writes: −~50%</div>
+    </div>
   </div>
 
-  <div class="project compact">
-    <span class="project-name">GraphQL Federation — Delivery Lookup DGS Subgraph</span>
-    <ul>
-      <li>Designed and integrated a Netflix DGS subgraph for the Delivery Lookup service into the federated GraphQL gateway (schema federation, batch data loaders, JVM warmup strategies, staged load/integration tests), migrating legacy REST consumers to the new AI chatbot platform.</li>
-    </ul>
-  </div>
+  <div class="track"><span class="track-name">Platform &amp; API Architecture</span><span class="track-dates">2024 – 2025</span></div>
 
   <div class="project">
     <span class="project-name">High-Traffic Legacy API Modernization</span>
     <ul>
-      <li>Led 3 principal/senior engineers and partnered with ~10 teams across 3 departments to redesign the core API behind CarGurus' most-visited page (~8,000 rpm, millions of daily impressions); the new implementation handled 50% of traffic during A/B testing.</li>
+      <li>Led 3 principal/senior engineers and partnered with ~10 teams across 3 departments to redesign the core API behind CarGurus' most-visited page (~8,000 rpm), rolled out in phases through a 50% A/B test to 100% of traffic.</li>
       <li>Introduced a new orchestration service and GraphQL boundary, consolidating 12 downstream integrations into 5 well-defined services, reducing fan-out and simplifying failure modes.</li>
+      <li>Built a parity-testing framework validating full payloads against the legacy stack, and surfaced years of hidden domain logic into documented, owned services.</li>
+      <li>Defined architectural standards for new microservices and authored RFCs and decision records on API design, caching, and distributed orchestration, adopted across multiple teams.</li>
     </ul>
     <div class="metrics">
       <div class="m">p99: 250 ms → 50 ms <span>(5×)</span></div>
       <div class="m">Availability: 98% → 99.9%</div>
       <div class="m">Deploy: 1 hr → 3 min <span>(20×)</span></div>
     </div>
-    <ul style="margin-left:12px; margin-top:2px;">
-      <li>Defined architectural standards for new microservices; built a parity-testing framework validating full payload and data-integrity against the legacy stack; removed years of hidden domain logic with clear documentation.</li>
+  </div>
+
+  <div class="track"><span class="track-name">B2C Consumer Marketplace (Tiger Team)</span><span class="track-dates">2022 – 2024</span></div>
+
+  <div class="project">
+    <span class="project-name">Direct-to-Consumer Car Retail Platform (Java, AWS)</span>
+    <ul>
+      <li>Led backend workstreams on a tiger team building a new B2C marketplace to move CarGurus from dealer lead generation into selling cars directly to consumers, starting by extending the deposit platform into consumer checkout.</li>
+      <li>Led the event-driven integration layer connecting checkout to Salesforce, order management, logistics, fulfillment, shopper email, and the data lake: AWS SNS fan-out to per-subscriber SQS queues plus an enrichment service, so checkout never depended synchronously on downstream workflows.</li>
+      <li>Integrated third-party identity verification (Persona) into checkout: inquiry and session lifecycle, signed-webhook validation, and out-of-order-safe updates to buyer and co-buyer verification state.</li>
+      <li>Built the delivery-lookup service and extended it for marketplace shipping; at program sunset, decommissioned my team's services while keeping delivery lookup in production, later exposing it as a GraphQL subgraph and MCP tool for the AI assistant.</li>
     </ul>
   </div>
 
-  <div class="project compact">
-    <span class="project-name">Digital Shopping &amp; Online Leads Products</span>
-    <ul>
-      <li>Led backend design for a new digital shopping product (microservice + event-driven architecture for inventory, merchandising, and lead flows), then led additional commerce experiments — enabling quick, safe launches and retirements of product bets without destabilizing core systems.</li>
-    </ul>
-  </div>
+  <div class="track"><span class="track-name">Digital Transaction Platform</span><span class="track-dates">2020 – 2022</span></div>
 
-  <div class="project compact">
-    <span class="project-name">Cross-Org Platform &amp; API Leadership</span>
+  <div class="project">
+    <span class="project-name">Online Deal Builder &amp; Deposit Payments (0→1; Postgres, Redis, Kafka)</span>
     <ul>
-      <li>Established patterns for API design, caching, and distributed orchestration adopted across multiple teams (authored key RFCs and decision records); mentored senior engineers to Principal-level scope.</li>
+      <li>Sole backend architect of a 0→1 platform launched during the pandemic: shoppers complete trade-in, fees and taxes, financing, and a refundable deposit online, so dealers get a qualified lead before the first call. Promoted to Principal and led its backend team (grew to 4 engineers).</li>
+      <li>Designed the deposit payment flow on Stripe: authorize-then-capture, a payment state machine, idempotency keys from the API down to the payment provider with Redis locks against concurrent duplicates, an append-only Postgres audit log, and daily reconciliation against Stripe settlements.</li>
+      <li>Built dealer-configurable transaction steps that keep working when a downstream service fails, with Kafka-decoupled dealer notifications and feature-flagged experiments so product bets could launch and retire safely.</li>
     </ul>
+    <div class="metrics">
+      <div class="m">Dealers: 1,600 in 6 months → 8,000+</div>
+      <div class="m">Deposits: 2× YoY <span>($1.2M+ in 2025)</span></div>
+      <div class="m">Leads: +15–20% YoY</div>
+    </div>
   </div>
 </div>
 
@@ -369,15 +353,10 @@
   </div>
 
   <div class="project">
-    <span class="project-name">Authentication &amp; Identity Modernization</span>
+    <span class="project-name">Identity Modernization &amp; Event-Sourced Architecture</span>
     <ul>
-      <li>Upgraded legacy authentication to a modern Keycloak-based SSO platform, unifying auth across internal systems, an enterprise partner platform, and a large external community. Introduced social login and mobile login; migrated multiple Angular, Node.js, and Java monoliths behind the new auth gateway with minimal downtime.</li>
-    </ul>
-  </div>
-  <div class="project compact">
-    <span class="project-name">Event Sourcing &amp; CQRS Initiative</span>
-    <ul>
-      <li>Drove early design and prototyping of a microservice architecture based on event sourcing and CQRS; defined foundational patterns for services, events, and read/write models adopted by new domains.</li>
+      <li>Upgraded legacy authentication to a Keycloak-based SSO platform unifying internal systems, an enterprise partner platform, and a large external community; added social and mobile login and migrated Angular, Node.js, and Java monoliths behind the new auth gateway with minimal downtime.</li>
+      <li>Drove early design of an event-sourcing and CQRS microservice architecture, defining service, event, and read/write-model patterns adopted by new domains.</li>
     </ul>
   </div>
 </div>
@@ -392,7 +371,7 @@
   <div class="project compact">
     <span class="project-name">Early Engineer — Core Services, CI, Integrations</span>
     <ul>
-      <li>Among the earliest engineers during hypergrowth: designed core backend services (Order, Labor, foundational APIs), built the first AWS deployment pipelines and automated testing framework before dedicated teams existed, and led key partner integrations with bidirectional sync and schema evolution.</li>
+      <li>Early engineer during hypergrowth: designed core backend services (Order, Labor, foundational APIs), built the first AWS deployment pipelines and test automation, and led key partner integrations with bidirectional sync.</li>
     </ul>
   </div>
 </div>
@@ -404,19 +383,24 @@
     <span class="dates">Jul 2013 – Aug 2014</span>
   </div>
   <div class="project">
-    <p>Developed internal engineering tools for MATLAB/Simulink workflows. Improved backend automation systems for build/test reliability and developer productivity.</p>
+    <p>Built internal engineering tools for MATLAB/Simulink workflows and build/test automation for developer productivity.</p>
   </div>
+</div>
+
+<!-- ═══════════════════ INDEPENDENT PROJECT ═════════════════════ -->
+<div class="section-title">Independent Projects</div>
+<div class="project" style="padding-left:8px;">
+  <span class="project-name">GenAI Decision &amp; Execution Platform</span>
+  <ul>
+    <li>Built a layered decision pipeline (intent routing and opportunity scanning feeding planning, risk, and compute engines) on a hybrid rules + multi-path LLM core, with human-in-the-loop approval gates and simulated or live broker execution; runs in production with vault-managed secrets and watchdog-based crash recovery.</li>
+    <li>Built the evaluation loop: offline replay and backtesting, prompt/parameter search, multi-account A/B experiments across strategies and models, and token-cost tracking.</li>
+  </ul>
 </div>
 
 <!-- ═══════════════════ EDUCATION ═══════════════════════════════ -->
 <div class="section-title">Education</div>
 <div class="edu-row">
-  <span class="school">M.S. in Electrical and Computer Engineering — Northeastern University, Boston</span>
-  <span class="year">2010 – 2013</span>
-</div>
-<div class="edu-row">
-  <span class="school">B.S. in Information Science — Beijing University of Aeronautics and Astronautics</span>
-  <span class="year">2006 – 2010</span>
+  <span class="school">M.S. Electrical &amp; Computer Engineering, Northeastern University <span class="muted">(2013)</span> · B.S. Information Science, Beihang University <span class="muted">(2010)</span></span>
 </div>
 
 </body>
