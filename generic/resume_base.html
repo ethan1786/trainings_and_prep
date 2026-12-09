@@ -267,7 +267,7 @@
   </div>
 
   <div class="track"><span class="track-name">AI Agent Platform</span><span class="track-dates">2025 – Present</span></div>
-  <p class="track-intro">Backend platform tech lead for CarGurus' conversational AI shopping assistant: stood up its backend platform from scratch (MongoDB Atlas across NA/EU, Redis, OpenAI and AWS Bedrock model access, Vault-managed credentials) and took it from 10% to 100% of production traffic, peaking at 630–800 new conversations/hour at 50%, leading backend on a 5-engineer full-stack team and mentoring a senior engineer and an intern. Earlier, bootstrapped the company's first AI project, a ChatGPT app integration.</p>
+  <p class="track-intro">Backend platform tech lead for CarGurus' conversational AI shopping assistant: stood up its backend platform from scratch (MongoDB Atlas across NA/EU, Redis, OpenAI and AWS Bedrock model access, Vault-managed credentials) and took it from 1% to 100% of production traffic (1,300+ chat turns/hour at peak, 477k+ turns since launch), leading backend on a 5-engineer full-stack team and mentoring a senior engineer and an intern. Earlier, bootstrapped the company's first AI project, a ChatGPT app integration.</p>
 
   <div class="project">
     <span class="project-name">Agent Tools, Identity &amp; Feedback (TypeScript, Java/Spring Boot, MCP)</span>
@@ -281,15 +281,16 @@
   <div class="project">
     <span class="project-name">Reliability, Performance &amp; Scale (Node.js, Kubernetes, MongoDB Atlas)</span>
     <ul>
-      <li>Added CPU-throttling metrics that exposed 50–70% CFS throttling at peak (4 Node.js workers sharing 1 core); right-sized the Kubernetes pods to 4 cores, cutting chat p95 latency from ~15 s to ~7 s.</li>
+      <li>Led a performance effort ahead of full rollout: traced slow chat streams to 54% peak CPU throttling (4 Node.js processes on 1 core) and right-sized pods to 4 cores, cutting throttling to ~2% and streams over 10 s from 34% to 10%.</li>
+      <li>Traced the remaining multi-second event-loop stalls to the agent framework deep-cloning ~1,200 never-exported internal spans per turn; patched it to skip them and replaced its sensitive-data filter, eliminating stalls over 5 s and cutting chat p95 from ~27 s to ~5 s.</li>
+      <li>Cut database write commands per chat turn by 56%: proved via access logs, org-wide code search, and framework internals that a 79 GB evaluation-score collection (a third of the database) had no readers and dropped it, and switched trace export to insert-only, eliminating trace updates.</li>
       <li>Fixed a metrics blind spot where ~70% of tool failures were recorded as successes, and added tool-level Prometheus alerts, stream-abort classification, and event-loop stall panels as rollback gates for each traffic ramp.</li>
-      <li>Proved via access logs, org-wide code search, and framework internals that a 79 GB evaluation-score collection (a third of the database) had no readers, then stopped its writes and dropped it, and closed TTL gaps on four collections, cutting projected storage at 50% traffic from 78–90% of cluster max to ~50%.</li>
-      <li>Halved observability-trace writes by switching from insert-then-full-update (~84% of all database writes) to insert-only, after moving reads to secondaries and removing unused indexes and serialized runtime objects.</li>
     </ul>
     <div class="metrics">
-      <div class="m">Chat p95: ~15 s → ~7 s</div>
-      <div class="m">Database size: −33%</div>
-      <div class="m">Trace writes: −50%</div>
+      <div class="m">Chat p95: ~27 s → ~5 s</div>
+      <div class="m">Stalls &gt; 5 s: 4.7% of minutes → 0</div>
+      <div class="m">Writes per turn: −56%</div>
+      <div class="m">1.9× traffic, same pods</div>
     </div>
   </div>
 
