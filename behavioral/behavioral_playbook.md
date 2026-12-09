@@ -233,6 +233,7 @@ These are the terms FAANG interviewers listen for. Don't force them — weave th
 | 14 | Failure & Learning (caching decision) | Are Right A Lot, Learn and be Curious | ✅ Ready |
 | 15 | Customer Obsession (dealer real-time notifications) | Customer Obsession, Delivers Results | ✅ Ready |
 | 16 | Peer Conflict Resolution (service boundary disagreement) | Have Backbone, Disagree and Commit (peer) | ✅ Ready |
+| 21 | Cancelled Project — D2C Marketplace Sunset | Ownership, Learn and be Curious, Are Right A Lot | ✅ Ready |
 
 ---
 
@@ -1185,3 +1186,31 @@ I took those requirements back and proposed an improved MCP design that served a
 | Radical approach to solve a big problem | **9** (AI cross-domain validation — automate multi-team coordination) |
 | Took a big risk and it failed | **14** (Failure — calculated bet that didn't account for peak traffic) |
 | Proposed something ambitious others were skeptical of | **1** (Proposed full modernization of highest-traffic page) |
+
+---
+
+## Story 21: Cancelled Project — Direct-to-Consumer Marketplace (2022–2024)
+
+**LPs:** Ownership, Learn and be Curious, Are Right A Lot
+**Use for:** "a project that got cancelled," "a failure," "a lesson that changed how you work," "working on something that didn't ship"
+
+### Spoken Answer (~50 seconds)
+
+> "From 2022 to 2024, I led backend workstreams in a roughly 200-person program building a direct-to-consumer marketplace — CarGurus selling cars itself, not just generating leads. We piloted it with a few dealers and consumers in one region, but in 2024 the company re-evaluated the business model and stopped it before a public launch.
+>
+> My part was the checkout and the event-driven layer connecting it to seven systems: Salesforce, orders, logistics, fulfillment, shopper email, identity verification. I'd designed it decoupled and modular, so the wind-down was clean. I decommissioned my team's services without touching the core site, and kept the delivery-lookup service, which now powers our AI assistant.
+>
+> The biggest lesson: the hardest problems turned out to be operational and legal — licensing state by state, paperwork, dealer agreements — not technical. We'd built most of the platform before learning that. So now, when I see a big build, I ask what the riskiest assumption is and propose the thinnest technical slice that tests it first. Engineering can make a pilot cheap, and pushing for that is part of my job."
+
+### Structure
+- **What happened:** ~200-person program, regional pilot, stopped by a business-model review in 2024.
+- **What went right (my judgment):** decoupled, modular design (SNS/SQS fan-out, checkout never synchronously dependent on downstream systems), so the wind-down was cheap; delivery lookup survived because it was generic.
+- **What I'd do differently (the lesson):** test the riskiest assumption with the thinnest slice before building the full platform. Framed as an engineering behavior, not a product critique.
+
+### Watch Out
+- **Timeline:** say 2022–2024 (Feb 2022 → Oct 2024 sunset; cleanup into early 2025). Don't say "a year and a half."
+- **Reuse:** only delivery lookup survived. The event services and email service were decommissioned. Don't claim the event system was reused.
+- **Use "I" for your part** (checkout, integration layer, Persona identity verification, your team's wind-down). You didn't lead the whole sunset.
+- **Likely follow-up, "Why did it fail?":** "The company re-evaluated the business model. Operating as a retailer state by state was costlier than expected. I wasn't in that decision, but I saw the operational side up close." Don't speculate beyond that.
+- **Likely follow-up, "What would the thin slice have been?":** a manual back-office process behind a simple checkout for one state, before automating the 7-system integration.
+
