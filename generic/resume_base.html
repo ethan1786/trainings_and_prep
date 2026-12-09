@@ -147,6 +147,12 @@
     text-transform: uppercase;
     letter-spacing: 0.8px;
   }
+  .track-tech {
+    text-transform: none;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text-secondary);
+  }
   .track-dates {
     font-size: 8pt;
     color: var(--text-light);
@@ -231,10 +237,10 @@
 <div class="header">
   <div class="header-left">
     <h1>Yifei Sun</h1>
-    <div class="tagline">Principal Software Engineer · AI Agent Platforms · Distributed Systems · 13 Years</div>
+    <div class="tagline">Principal Software Engineer (Staff+) · AI Agent Platforms · Distributed Systems · 13 Years</div>
   </div>
   <div class="header-right">
-    (617) 922-4823<br>
+    Boston, MA · (617) 922-4823<br>
     sun1fei@gmail.com<br>
     <a href="https://www.linkedin.com/in/yifei-sun-a789861b">linkedin.com/in/yifei-sun-a789861b</a>
   </div>
@@ -243,10 +249,11 @@
 <!-- ═══════════════════ SUMMARY ═════════════════════════════════ -->
 <div class="section-title">Summary</div>
 <p class="summary">
-  Principal software engineer with 13 years taking distributed systems from 0→1 to production scale. At CarGurus:
-  architected the deal-builder and deposit platform that scaled to 8,000+ dealers, led backend workstreams for a
-  direct-to-consumer marketplace, modernized the highest-traffic API with ~10 teams, and now lead the backend
-  platform for a production AI shopping assistant. Mentor senior engineers to Principal-level scope.
+  Principal software engineer (13 years) known for taking ambiguous 0→1 platforms (payments, marketplaces, AI agents)
+  to production scale. At CarGurus: architected the deal-builder and deposit platform that scaled to 8,000+ dealers,
+  led backend workstreams for a ~200-person direct-to-consumer marketplace program, modernized the highest-traffic API
+  with ~10 teams, and now lead the backend platform for a production AI shopping assistant. Serve as a cross-org incident
+  commander for business-impacting incidents, and mentored a senior engineer through promotion to Principal.
 </p>
 
 <!-- ═══════════════════ EXPERIENCE ══════════════════════════════ -->
@@ -260,42 +267,29 @@
   </div>
 
   <div class="track"><span class="track-name">AI Agent Platform</span><span class="track-dates">2025 – Present</span></div>
-  <p class="track-intro">Backend platform tech lead for CarGurus' conversational AI shopping assistant, owning agent tools, shopper auth, reliability, and scale through a staged rollout from 10% to 100% of traffic; led the backend team (mentoring a senior engineer and an intern). Earlier, bootstrapped the company's first AI project, a ChatGPT app integration.</p>
+  <p class="track-intro">Backend platform tech lead for CarGurus' conversational AI shopping assistant: stood up its backend platform from scratch (MongoDB Atlas across NA/EU, Redis, OpenAI and AWS Bedrock model access, Vault-managed credentials) and took it from 10% to 100% of production traffic, peaking at 630–800 new conversations/hour at 50%, leading backend on a 5-engineer full-stack team and mentoring a senior engineer and an intern. Earlier, bootstrapped the company's first AI project, a ChatGPT app integration.</p>
 
   <div class="project">
-    <span class="project-name">Agent Tools &amp; Shopper Identity (TypeScript, Java/Spring Boot, MCP)</span>
+    <span class="project-name">Agent Tools, Identity &amp; Feedback (TypeScript, Java/Spring Boot, MCP)</span>
     <ul>
-      <li>Defined a provider- and language-agnostic chatbot architecture, and implemented the listing-details MCP contract over JSON-RPC 2.0 with schema validation and structured errors.</li>
-      <li>Built and migrated Java/Spring Boot MCP tool services over the federated GraphQL layer (vehicle details, deal analysis, pricing and fees, delivery lookup, and more), including a Netflix DGS subgraph for delivery lookup, creating reusable, structured data contracts for multiple AI agents and eliminating REST/MCP duplication.</li>
-      <li>Built shopper authorization from the BFF through the AI service to a Python financing MCP server: request-scoped credentials injected only to allowlisted destinations, fail-closed, and never exposed to prompts, memory, logs, or traces.</li>
+      <li>Defined a provider-agnostic agent architecture and built the Java/Spring Boot MCP tool layer over federated GraphQL (vehicle details, deal analysis, pricing and fees, delivery lookup via a new DGS subgraph), giving multiple AI agents reusable, structured data contracts.</li>
+      <li>Designed shopper authorization across the web backend, the AI service, and a Python financing MCP server: request-scoped credentials injected only to allowlisted destinations, fail-closed, and never exposed to prompts, memory, logs, or traces.</li>
+      <li>Led a cross-functional epic adding in-chat thumbs up/down feedback, replacing after-the-fact log keyword scans with real-time, categorized signal; built config-driven routing into the company's voice-of-customer pipeline with PII safeguards and live Slack alerts, surfacing issues that drove several assistant fixes.</li>
     </ul>
   </div>
 
   <div class="project">
-    <span class="project-name">Reliability, Observability &amp; Performance</span>
+    <span class="project-name">Reliability, Performance &amp; Scale (Node.js, Kubernetes, MongoDB Atlas)</span>
     <ul>
-      <li>Added CPU-throttling metrics that exposed 50–70% CFS throttling at peak (4 Node.js workers sharing 1 core); right-sized the Kubernetes pods to 4 cores, cutting chat P95 latency from ~15 s to ~7 s.</li>
-      <li>Diagnosed 10–60 s chat-history latency (spikes to ~2 min) as connection-pool starvation from zombie SSE streams, ruling out query, ingress, and load-shedding causes, and added pool-checkout metrics to expose the hidden wait.</li>
+      <li>Added CPU-throttling metrics that exposed 50–70% CFS throttling at peak (4 Node.js workers sharing 1 core); right-sized the Kubernetes pods to 4 cores, cutting chat p95 latency from ~15 s to ~7 s.</li>
       <li>Fixed a metrics blind spot where ~70% of tool failures were recorded as successes, and added tool-level Prometheus alerts, stream-abort classification, and event-loop stall panels as rollback gates for each traffic ramp.</li>
-      <li>Added domain-specific circuit breakers so telemetry failures can't stall conversations, and cut vehicle-search latency from 1–4 s to ~200–400 ms (parallel image checks, bounded cache, HTTP timeouts).</li>
+      <li>Proved via access logs, org-wide code search, and framework internals that a 79 GB evaluation-score collection (a third of the database) had no readers, then stopped its writes and dropped it, and closed TTL gaps on four collections, cutting projected storage at 50% traffic from 78–90% of cluster max to ~50%.</li>
+      <li>Halved observability-trace writes by switching from insert-then-full-update (~84% of all database writes) to insert-only, after moving reads to secondaries and removing unused indexes and serialized runtime objects.</li>
     </ul>
     <div class="metrics">
-      <div class="m">Chat P95: ~15 s → ~7 s</div>
-      <div class="m">Search latency: 1–4 s → ~200–400 ms</div>
-      <div class="m">Gateway timeouts: eliminated</div>
-    </div>
-  </div>
-
-  <div class="project">
-    <span class="project-name">Storage &amp; Scale Readiness (MongoDB Atlas)</span>
-    <ul>
-      <li>Led storage readiness for the traffic ramp: baselined span storage (≈95 KB avg documents, ~94% duplicated conversation input), moved reads to secondaries after validating replication-lag tolerance, and removed unused indexes and serialized runtime objects.</li>
-      <li>Closed TTL gaps on four collections (one 42 GB with no expiry). Proved via access logs, org-wide code search, and framework internals that a 79 GB duplicate-score collection (~⅓ of the database) had no readers, then stopped its writes and dropped it, cutting projected storage at 50% traffic from 78–90% of cluster max to ~50%.</li>
-      <li>Switched span export from insert-plus-full-document-update (≈84% of all database writes, ≈24 of 30 GB/day rewritten) to insert-only, halving span write operations ahead of full rollout.</li>
-    </ul>
-    <div class="metrics">
-      <div class="m">Database size: −⅓</div>
-      <div class="m">Span writes: −~50%</div>
+      <div class="m">Chat p95: ~15 s → ~7 s</div>
+      <div class="m">Database size: −33%</div>
+      <div class="m">Trace writes: −50%</div>
     </div>
   </div>
 
@@ -306,7 +300,7 @@
     <ul>
       <li>Led 3 principal/senior engineers and partnered with ~10 teams across 3 departments to redesign the core API behind CarGurus' most-visited page (~8,000 rpm), rolled out in phases through a 50% A/B test to 100% of traffic.</li>
       <li>Introduced a new orchestration service and GraphQL boundary, consolidating 12 downstream integrations into 5 well-defined services, reducing fan-out and simplifying failure modes.</li>
-      <li>Built a parity-testing framework validating full payloads against the legacy stack, and surfaced years of hidden domain logic into documented, owned services.</li>
+      <li>Instituted a parity-testing framework validating full payloads against the legacy stack, and surfaced years of hidden domain logic into documented, owned services.</li>
       <li>Defined architectural standards for new microservices and authored RFCs and decision records on API design, caching, and distributed orchestration, adopted across multiple teams.</li>
     </ul>
     <div class="metrics">
@@ -316,26 +310,24 @@
     </div>
   </div>
 
-  <div class="track"><span class="track-name">B2C Consumer Marketplace (Tiger Team)</span><span class="track-dates">2022 – 2024</span></div>
+  <div class="track"><span class="track-name">Direct-to-Consumer Marketplace<span class="track-tech"> · Java, AWS</span></span><span class="track-dates">2022 – 2024</span></div>
 
   <div class="project">
-    <span class="project-name">Direct-to-Consumer Car Retail Platform (Java, AWS)</span>
     <ul>
-      <li>Led backend workstreams on a tiger team building a new B2C marketplace to move CarGurus from dealer lead generation into selling cars directly to consumers, starting by extending the deposit platform into consumer checkout.</li>
-      <li>Led the event-driven integration layer connecting checkout to Salesforce, order management, logistics, fulfillment, shopper email, and the data lake: AWS SNS fan-out to per-subscriber SQS queues plus an enrichment service, so checkout never depended synchronously on downstream workflows.</li>
+      <li>Led backend workstreams in a ~200-person program (3–4 engineering teams, 20–30 engineers) building a new B2C marketplace to move CarGurus from dealer lead generation into selling cars directly to consumers, starting by extending the deposit platform into consumer checkout.</li>
+      <li>Led the event-driven integration layer connecting checkout to 7 systems, including Salesforce, order management, logistics, fulfillment, shopper email, and the data lake: AWS SNS fan-out to per-subscriber SQS queues plus an enrichment service, so checkout never depended synchronously on downstream workflows.</li>
       <li>Integrated third-party identity verification (Persona) into checkout: inquiry and session lifecycle, signed-webhook validation, and out-of-order-safe updates to buyer and co-buyer verification state.</li>
-      <li>Built the delivery-lookup service and extended it for marketplace shipping; at program sunset, decommissioned my team's services while keeping delivery lookup in production, later exposing it as a GraphQL subgraph and MCP tool for the AI assistant.</li>
+      <li>Built the delivery-lookup service and extended it for marketplace shipping; at program sunset, decommissioned the team's services while keeping delivery lookup in production, later exposing it as a GraphQL subgraph and MCP tool for the AI assistant.</li>
     </ul>
   </div>
 
-  <div class="track"><span class="track-name">Digital Transaction Platform</span><span class="track-dates">2020 – 2022</span></div>
+  <div class="track"><span class="track-name">Digital Transaction Platform (0→1)<span class="track-tech"> · Stripe, Postgres, Redis, Kafka</span></span><span class="track-dates">2020 – 2022</span></div>
 
   <div class="project">
-    <span class="project-name">Online Deal Builder &amp; Deposit Payments (0→1; Postgres, Redis, Kafka)</span>
     <ul>
       <li>Sole backend architect of a 0→1 platform launched during the pandemic: shoppers complete trade-in, fees and taxes, financing, and a refundable deposit online, so dealers get a qualified lead before the first call. Promoted to Principal and led its backend team (grew to 4 engineers).</li>
       <li>Designed the deposit payment flow on Stripe: authorize-then-capture, a payment state machine, idempotency keys from the API down to the payment provider with Redis locks against concurrent duplicates, an append-only Postgres audit log, and daily reconciliation against Stripe settlements.</li>
-      <li>Built dealer-configurable transaction steps that keep working when a downstream service fails, with Kafka-decoupled dealer notifications and feature-flagged experiments so product bets could launch and retire safely.</li>
+      <li>Designed dealer-configurable transaction steps that keep working when a downstream service fails, with Kafka-decoupled dealer notifications and feature-flagged experiments so product bets could launch and retire safely.</li>
     </ul>
     <div class="metrics">
       <div class="m">Dealers: 1,600 in 6 months → 8,000+</div>
