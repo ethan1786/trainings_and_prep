@@ -207,8 +207,8 @@ These are the terms FAANG interviewers listen for. Don't force them — weave th
 | 3b | AI Platform Hardening — Observability & Data Layer (verified-only, secondary) | Ownership, Insists on Highest Standards, Dive Deep | Infra loops as a secondary story |
 | 3c | MongoDB Diagnosis — 71K-Doc Scans & Gateway Timeouts (2026) | Dive Deep, Ownership, Insists on Highest Standards | Arrowstreet (data platform!), Coinbase |
 | **3d** | **Performance Effort — CPU Throttling → Framework Root Cause (2026)** | Dive Deep, Ownership, Insists on Highest Standards, Delivers Results | **All, and the lead performance story** |
-| 4 | Digital Shopping — 0→1 Product Building | Bias for Action, Delivers Results, Customer Obsession, Ownership, Are Right A Lot | Coinbase, Stripe, Cherry |
-| 5 | Cross-Org Leadership — Mentoring to Staff Level | Hire & Develop The Best, Earn Trust | All |
+| 4 | Digital Transaction Platform — Deal Builder & Deposit Payments (0→1) | Ownership, Bias for Action, Delivers Results, Customer Obsession, Are Right A Lot | **Coinbase, Stripe** (payments), all 0→1 questions |
+| 5 | Cross-Org Leadership — Mentoring a Senior Engineer to Principal | Hire & Develop The Best, Earn Trust | All |
 | 7 | GenAI Engine — Architecture & Experimentation Platform | Invent and Simplify, Think Big, Learn and be Curious, Insists on Highest Standards | Coinbase, Stripe, Netflix |
 | 8 | Disagree and Commit — Pushing Back on Architecture | Have Backbone, Disagree and Commit | All |
 | 9 | AI-Powered Cross-Domain Validation (Superseded — use sparingly) | Invent and Simplify, Think Big, Customer Obsession | Honest-initiative-arc questions only |
@@ -481,48 +481,62 @@ You already use GraphQL (Netflix DGS) elsewhere, so this is a natural question. 
 
 ---
 
-## Story 4: Digital Shopping — 0→1 Product Building
+## Story 4: Digital Transaction Platform — Deal Builder & Deposit Payments (0→1, 2020–2022)
 
-**Anchor:** Digital Shopping & Online Leads Products · **LPs:** Bias for Action, Delivers Results, Customer Obsession, Ownership, Are Right A Lot
-**Best for:** Coinbase, Stripe, Cherry
+**Anchor:** Digital Transaction Platform track · **LPs:** Ownership, Bias for Action, Delivers Results, Customer Obsession, Are Right A Lot
+**Best for:** **Coinbase and Stripe (payments correctness)**, and any "built something from scratch" question. Also Netflix (judgment: sized for real load)
+**Use for:** "0→1 under ambiguity," "a system that handles money," "a design decision you'd defend," "biggest business impact"
+**Technical depth:** the full payments design (state machine, failure modes, monitoring, scale) is in `design/interview/playbook.md` → *Domain Walkthrough — Digital Transaction Platform*. Use it for system-design follow-ups.
 
 ### Angle Guide
 
-This is your biggest **0→1 product story** at CarGurus (vs. Story 1 which is your biggest platform redesign). The differentiator is heavy cross-functional collaboration — you worked through ambiguity with product, frontend, data eng, and dealers to ship something new.
+| Question type | Lead with | Expand on |
+|---|---|---|
+| "Built something from scratch" / 0→1 | Ambiguity → priorities → shipped → 5× dealer growth | Feature flags, configurable steps |
+| "A system that handles money" | Auth-then-capture, idempotency in three layers, reconciliation | Failure modes (webhook lost, double click, hold expiry) |
+| "A decision you'd defend" | Single Postgres, no sharding, because 100–200 writes/min | "Sized for actual load" |
+| "Biggest business impact" | 1,600 dealers in 6 months → 8,000+; deposits doubling; +15–20% leads/year | Promoted to Principal on it |
+| "Ownership / long-term" | Clean boundaries and flags so experiments could launch and retire safely | The platform kept growing after I moved on |
 
-| Question Type | Lead With | Expand On | Skip |
-|---|---|---|---|
-| "Built something from scratch" / 0→1 | Product building angle — ambiguity, cross-functional, incremental delivery | Technical decisions as follow-ups | Retirement details |
-| "Cross-functional collaboration" / working with product | Collaboration angle — clearing ambiguities with PM, frontend, data eng | Short-term vs long-term tradeoffs | Technical architecture |
-| "Short-term vs long-term tradeoffs" / pragmatic decisions | Tradeoff angle — what to ship now vs invest in | Collaboration context | — |
-| "Ownership / long-term thinking" | Lifecycle angle — built it, iterated, retired experiments safely | 0→1 context for scope | — |
-| "Bias for action" / delivers results | Delivery angle — critical path first, pragmatic tradeoffs, speed | Collaboration as enabler | Retirement |
+### Executive Summary (30 seconds)
+> "During the pandemic, shoppers couldn't visit dealerships, and dealers were calling online leads blind. I was the sole backend architect of a new transaction platform: shoppers complete trade-in, fees and taxes, financing, and a refundable deposit online, so dealers get a qualified lead before the first call. The hard part was the deposit, because it's real money. I designed it as authorize-then-capture on Stripe, with idempotency in three layers and daily reconciliation. It reached 1,600 dealers in its first six months and grew past 8,000. Deposits doubled year over year, and leads grow 15–20% a year. I was promoted to Principal on this project and led its backend team."
 
 ### STAR Spoken-Style
 
-**Situation:** When the pandemic hit in 2020, the automotive industry shifted overnight. Consumers couldn't visit dealerships, and CarGurus needed a way to capture online leads and enable digital shopping experiences. There was enormous business pressure to ship — competitors were racing to fill the gap. But the product requirements were ambiguous: nobody had done this before at CarGurus, and the product team, frontend, data engineering, and I all had different assumptions about what "digital shopping" meant and how it should work.
+**Situation:** "In 2020 the pandemic shut showrooms. CarGurus connects shoppers with dealers, but a lead was just contact info, so dealers were calling people blind and shoppers had no confidence before walking in. The business needed a digital deal flow fast. Nobody at the company had built one, and product, frontend, and backend all had different ideas of what it meant."
 
-**Task:** I led the backend design and implementation for this 0→1 product. Beyond the technical work, I needed to collaborate closely with product to clarify what we were actually building, align with frontend on data contracts and API shapes, and work with data engineering on inventory pipelines — all under pressure to ship fast.
+**Task:** "I was the sole backend architect, starting with two backend engineers. Turn an ambiguous idea into a shipped product quickly, and make the deposit, the part that moves money, impossible to get wrong."
 
 **Action:**
+- *Clearing ambiguity:* "I worked with product to break 'digital deal' into steps, which were trade-in, fees and taxes, financing, and deposit, and to agree what shipped first. I made each step optional and dealer-configurable, because not every dealer offers trade-in or financing. If a downstream service like the loan estimator failed, the shopper continued without it and could fill it in later. The deal never blocked on one service."
+- *Money correctness:* "For the deposit I used authorize-then-capture on Stripe. We put a hold on the card immediately and capture only when the dealer confirms, so cancelling before capture costs the shopper nothing. 'Auth is not the charge.' Duplicates are blocked in three layers: a unique transaction key per shopper and vehicle at the API, a Redis lock on the transaction ID against concurrent retries, and that same ID as Stripe's idempotency key, so even two requests reaching Stripe create one hold. Stripe is the source of truth, so we check its state before every action. Webhooks are idempotent, and a daily reconciliation job catches anything missed, like lost webhooks or expired holds. Every action goes to an append-only audit log."
+- *Sizing for real load:* "Creates were 100–200 a minute. So one Postgres with a write-through Redis cache for the read-heavy config, and no sharding. Transactions older than six months moved to a reporting database so the active table stayed small. Dealer notifications went through Kafka, because a few seconds' lag there was fine."
+- *Safe experimentation:* "I put feature flags and clean service boundaries in from the start, because I knew product would experiment. Experiments that can't be retired become permanent tech debt."
 
-*Product building / cross-functional angle:* The biggest challenge wasn't the code — it was clearing the ambiguity. I spent significant time with product to break down "digital shopping" into concrete features with clear priorities. We aligned on what needed to launch first (lead capture — getting consumer intent to dealers) vs. what could follow (merchandising, inventory display). I worked with frontend to define API contracts iteratively — we didn't have a perfect spec upfront, so I designed the backend to be flexible enough to evolve as the product definition solidified. With data engineering, I figured out how to get inventory data flowing reliably from dealer feeds into the new system.
+**Result:** "The platform reached 1,600 dealers in its first six months and grew past 8,000 by 2024. Deposits doubled from 2023 to 2024 and reached about $1.2 million in 2025, and leads have grown 15–20% a year. It became one of CarGurus' major products. I was promoted to Principal on it, and the backend team grew to four engineers under me."
 
-*Technical / incremental delivery angle:* I started small — a few helper services within the monolith to prove the core flows worked. As the product grew and we understood the domain better, I gradually extracted pieces into their own microservices with Kafka-based event pipelines connecting them. This wasn't a grand "let's build microservices" plan — it was pragmatic extraction as complexity justified it. I prioritized ruthlessly: lead capture went to production first because it was the critical business path. Inventory data could be eventually consistent (it was already slightly stale from dealer feeds), which let us move faster. Lead data needed stronger delivery guarantees.
-
-*Short-term vs long-term tradeoff angle:* I made deliberate tradeoffs with product and documented them. We launched with eventual consistency where strong consistency wasn't needed. I invested upfront in feature flags and clean service boundaries — not because it was cool architecture, but because I knew from experience that product would want to experiment, and experiments that can't be safely retired become permanent tech debt. That investment paid off: when we later ran follow-on experiments (new lead flows, merchandising variations, pricing models), the ones that didn't work could be retired cleanly through a playbook I created — phased teardown with no customer-facing incidents.
-
-**Result:** We launched within the target timeline, capturing a meaningful volume of online leads during a period when the company's core business was under stress. The architecture grew organically from monolith helpers to independent services as the product matured. We retired multiple experiments without a single customer-facing incident — the retirement playbook was adopted by other teams. The bigger cultural win: the business gained confidence to keep experimenting because they saw experiments could be safely retired.
+**Lesson:** "Correctness for money, speed for everything else. I spent the rigor on the deposit flow and kept the rest simple and sized for the real load."
 
 ### Bullet Recap
+- **S:** 2020 pandemic; leads were contact-only; no internal precedent; teams disagreed on what "digital deal" meant.
+- **T:** Sole backend architect (2 engineers to start); ship fast; make the money flow airtight.
+- **A:** Product decomposition into optional, dealer-configurable steps that degrade gracefully → authorize-then-capture on Stripe, three-layer idempotency, provider as source of truth, idempotent webhooks, daily reconciliation, append-only audit → single Postgres + Redis, Kafka for notifications, sized for 100–200 writes/min → flags and clean boundaries for safe experiments.
+- **R:** 1,600 dealers in 6 months → 8,000+; deposits 2× YoY ($1.2M+ in 2025); leads +15–20%/yr; promoted to Principal; team grew to 4.
 
-- **Pain:** Pandemic hit, needed online transactions fast. Nobody had done this before — product, frontend, data eng all had different assumptions. Enormous pressure, ambiguous requirements.
-- **What I did:** Led 0→1 backend. Cleared ambiguity with product (what to build first). Aligned frontend on API contracts. Prioritized ruthlessly: lead capture first (business-critical path). Invested in feature flags + retirement playbook from day one because I knew we'd experiment and need to safely kill failures.
-- **Result:** Launched on timeline. Architecture grew organically (monolith → microservices). Retired multiple experiments with zero incidents. Playbook adopted by other teams. Business gained confidence to keep experimenting.
+### Likely Follow-Ups
+- *"What happens if the webhook never arrives?"* We don't wait on it. The next action checks Stripe's state first, and daily reconciliation catches stuck payments.
+- *"Why not capture immediately?"* The dealer must confirm the car is available. Capturing then refunding costs processing fees and shopper trust; releasing a hold is free.
+- *"Why no sharding?"* 100–200 writes/min fits one Postgres easily. Old transactions are archived to keep the hot table small. Sharding would have been cost with no benefit.
+- *"Hold expiry?"* Card holds expire in about 7 days. Reconciliation detects expiry and updates our records; re-auth if the deal is still active.
+
+### Interview Tips
+- **Be honest about the timeline of the growth.** I moved to the marketplace program in 2022, and most of the dealer growth came after. Say "the platform I architected scaled to 8,000+ dealers without a rewrite," and credit the team that kept building on it.
+- For Stripe and Coinbase, spend most of the time on the payment flow and failure modes. For others, lead with ambiguity → impact.
+- Pair with the marketplace story: this platform's deposit flow became the starting point for consumer checkout.
 
 ---
 
-## Story 5: Cross-Org Leadership — Mentoring to Staff Level
+## Story 5: Cross-Org Leadership — Mentoring a Senior Engineer to Principal
 
 **Anchor:** Cross-Org Platform & API Leadership · **LPs:** Hire & Develop The Best, Earn Trust
 **Best for:** All companies
@@ -535,14 +549,14 @@ This is your biggest **0→1 product story** at CarGurus (vs. Story 1 which is y
 
 **Action:** I focused on three things. First, I gave them opportunities to work on cross-team problems — I'd pull them into architecture reviews or design discussions for projects outside their immediate scope, so they could practice thinking at the organizational level. Second, I gave specific, actionable feedback on their design docs and code reviews — not just "this is good" or "this needs work," but "here's how to frame this decision so other teams understand the tradeoff" or "here's how to scope this RFC so it gets buy-in." Third, I modeled the behavior — I was transparent about my own decision-making process, including when I was uncertain, so they could see how a principal engineer navigates ambiguity.
 
-**Result:** Multiple engineers I mentored successfully expanded their scope and took on cross-team projects. One engineer went from purely executing within their team to leading a cross-org initiative and was promoted. The feedback I consistently got was that the most valuable thing wasn't technical knowledge — it was learning how to communicate technical decisions to a broader audience.
+**Result:** Multiple engineers I mentored successfully expanded their scope and took on cross-team projects. One senior engineer I mentored went from executing within their team to leading a cross-org initiative, and was promoted to Principal in early 2026. The feedback I consistently got was that the most valuable thing wasn't technical knowledge — it was learning how to communicate technical decisions to a broader audience.
 
 ### Bullet Recap
 
 - **S:** Senior engineers strong technically but scoped within own team; wanted Staff-level growth
 - **T:** Self-directed mentoring to help engineers develop cross-org impact
 - **A:** Gave cross-team problem exposure; specific feedback on design docs and communication framing; transparent decision-making modeling; paired on architecture reviews outside their domain
-- **R:** Multiple mentees expanded scope; one promoted after leading cross-org initiative; key feedback: communication framing was most valuable skill transferred
+- **R:** Multiple mentees expanded scope; one senior engineer promoted to Principal (early 2026) after leading a cross-org initiative; key feedback: communication framing was most valuable skill transferred
 
 ---
 
