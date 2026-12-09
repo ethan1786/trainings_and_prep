@@ -204,8 +204,9 @@ These are the terms FAANG interviewers listen for. Don't force them — weave th
 | 1 | API Modernization — Full Story (Leadership + Technical + Influence) | Ownership, Delivers Results, Think Big, Insists on Highest Standards, Dive Deep, Earn Trust | All |
 | 2 | API Modernization — Parity Testing Framework | Invent and Simplify, Dive Deep | Coinbase, Stripe |
 | 3 | AI Platform Backend — MCP & Conversational AI Infrastructure | Bias for Action, Earn Trust, Customer Obsession | Coinbase, All |
-| 3b | AI Agent Platform — Infrastructure & Performance | Ownership, Delivers Results, Insists on Highest Standards, Dive Deep, Bias for Action | All (especially infrastructure-focused: Meta, Stripe, Coinbase, Uber) |
+| 3b | AI Platform Hardening — Observability & Data Layer (verified-only, secondary) | Ownership, Insists on Highest Standards, Dive Deep | Infra loops as a secondary story |
 | 3c | MongoDB Diagnosis — 71K-Doc Scans & Gateway Timeouts (2026) | Dive Deep, Ownership, Insists on Highest Standards | Arrowstreet (data platform!), Coinbase |
+| **3d** | **Performance Effort — CPU Throttling → Framework Root Cause (2026)** | Dive Deep, Ownership, Insists on Highest Standards, Delivers Results | **All, and the lead performance story** |
 | 4 | Digital Shopping — 0→1 Product Building | Bias for Action, Delivers Results, Customer Obsession, Ownership, Are Right A Lot | Coinbase, Stripe, Cherry |
 | 5 | Cross-Org Leadership — Mentoring to Staff Level | Hire & Develop The Best, Earn Trust | All |
 | 7 | GenAI Engine — Architecture & Experimentation Platform | Invent and Simplify, Think Big, Learn and be Curious, Insists on Highest Standards | Coinbase, Stripe, Netflix |
@@ -368,105 +369,38 @@ You already use GraphQL (Netflix DGS) elsewhere, so this is a natural question. 
 
 ---
 
-## Story 3b: AI Agent Platform — Infrastructure & Performance
+## Story 3b: AI Platform Hardening — Observability & Data Layer (May–Nov 2026)
 
-**Anchor:** AI Agent Platform Infrastructure & Performance · **LPs:** Ownership, Delivers Results, Insists on Highest Standards, Dive Deep, Bias for Action
-**Best for:** All companies (especially infrastructure-focused: Meta, Stripe, Coinbase, Uber, Airbnb)
-**Use for:** "Tell me about performance optimization," "Tell me about operational challenges," "Tell me about working with databases at scale," "Tell me about AI/production systems work"
+**Anchor:** Reliability, Performance & Scale · **LPs:** Ownership, Insists on Highest Standards, Dive Deep
+**Best for:** Infrastructure-focused loops (Stripe, Coinbase, Netflix) as a **secondary** story. Lead with **Story 3d** for performance questions.
+**Use for:** "operational maturity," "observability," "working with databases at scale," "what made it production-ready"
 
-### Why This Story Matters
-
-This is your most recent substantial Staff-level IC work with measurable impact:
-- **46-59% agent latency reduction** (9.3s→3.8s, 14s→7.5s)
-- **50% MongoDB improvement** (200ms→100ms p99)
-- **88% overhead reduction** (1,355ms→167ms)
-- **Comprehensive observability from scratch** (Prometheus, Grafana, OpenTelemetry)
-- **30+ tickets over 4 months** (sustained 3-5 tickets/week pace)
-
-**2026 update:** for the newer reliability work (71K-span MongoDB diagnosis with 30s gateway timeouts, telemetry circuit breakers, vehicle-search latency 1–4s→200–400ms), use **Story 3c** — it's fresher and sharper as a single-incident story.
-
-**What you owned:** Backend infrastructure for a platform someone else architected. You made it production-ready through operational and performance decisions.
-
-This is different from Story 3 (MCP server):
-- **Story 3 (MCP):** 0→1 under ambiguity, designed the architecture, stakeholder management
-- **Story 3b (AI Agent Platform):** Infrastructure ownership within existing architecture, performance optimization, operational excellence
-
-### Angle Guide
-
-| Question Type | Lead With | Expand On | Skip |
-|---|---|---|---|
-| "Tell me about performance optimization" | Performance wins angle — 46-59% latency, 50% MongoDB | Technical deep-dive on specific optimizations | Observability details |
-| "Tell me about operational challenges" | Operational challenges angle — traffic unpredictability, cost visibility, cascading failures | How you solved each (instrumentation first, then iterative tuning) | MongoDB technical details |
-| "Tell me about working with databases at scale" | MongoDB angle — 50% latency reduction via index consolidation, read-replica splitting, connection pool tuning | Key decisions (which reads tolerate staleness) | Agent latency work |
-| "Tell me about a challenging project" | Full story — lead with executive summary (4 months, 30+ tickets, 46-59% improvement) | All three angles as follow-ups | — |
-| "Insists on highest standards" | Performance wins angle — not satisfied with incremental improvement, pushed for 46-59% gains | Technical depth showing rigor | Operational challenges |
-
-### Executive Summary (30-second version)
-
-> "I own the backend infrastructure for CarGurus' production conversational AI platform. When the platform launched earlier this year, I was brought in to make it production-ready — the system was slow, opaque, and operationally immature. Over 4 months, I worked through about 30 tickets improving performance, reliability, and observability. The biggest wins: reduced agent response latency 46-59% across different flows, cut MongoDB query latency in half from 200ms to 100ms, and built comprehensive observability with Prometheus metrics and Grafana dashboards from scratch. The work spans database performance tuning, circuit breakers for reliability, cost optimization — we made the welcome flow 60% cheaper while making it faster — and operational maturity for AI workloads that behave completely differently from traditional APIs."
+> **Verified-only rewrite (2026-12-09).** Every claim below is backed by a ticket, PR, or commit of mine. Earlier versions included teammates' results and features that don't exist. See "What's not mine" before using any number.
 
 ### STAR Spoken-Style
 
-**Situation:** CarGurus launched a production conversational AI platform this year — customer-facing agents that help users search for cars, get pricing, understand delivery options. The platform was architecturally designed, but when it went live, it was slow and opaque: agent responses took 9-14 seconds, MongoDB queries were hitting 200ms at p99, and we had no visibility into costs or performance bottlenecks. AI workloads are fundamentally different from traditional APIs — traffic is unpredictable, LLM latency varies 10× depending on response length and provider load, and costs were invisible without proper instrumentation.
+**Situation:** "Once the AI assistant took real traffic in May, we found the platform was partly blind. Tool failures were silently counted as successes, observability queries scanned whole collections, and storage grew without limits. As backend platform tech lead, the platform's production maturity was mine."
 
-**Task:** I was brought in to own the backend infrastructure and make this production-ready: improve performance to acceptable latency, build reliability so one bad provider doesn't take down the whole system, and create observability so we can see costs, performance, and quality in real-time. This wasn't a single project — it was sustained infrastructure and performance work over 4 months, working through about 30 tickets at a pace of 3-5 tickets per week.
+**Task:** "Make failures visible, keep the data layer healthy as traffic ramped, and make every ramp step safe to roll back."
 
 **Action:**
+- *Measurement:* "Most tools return soft errors like `{ error: true }` instead of throwing, and our exporter only counted thrown errors. So **~70% of real tool failures were recorded as `ok`**. I fixed the exporter, added tool-level Prometheus metrics with error-type labels, and alerted on tool error rate and circuit-breaker trips. I also split stream aborts into pre-first-byte, stalled, and active, so a user leaving early stopped looking like backend slowness."
+- *Data layer:* "I consolidated six span indexes into one, on a DBRE recommendation. We reverted once and re-applied, and the old indexes had to be dropped by hand. I moved the observability collections' reads to secondaries after checking they could tolerate up to 4 seconds of replication lag; memory reads stay on the primary. I found four collections with no TTL at all, one of them 42 GB, and got them covered. And I proved a 79 GB collection had no readers before dropping it."
+- *Diagnosis:* "Chat-history loads were taking 10–60 seconds. I ruled out slow queries, ingress, and load shedding, and traced it to connection-pool starvation from zombie SSE streams holding connections for hours. I added pool-checkout metrics so the hidden wait queue became visible. A teammate built the inactivity-timeout fix."
+- *Lifecycle:* "I moved every agent off the deprecated GPT-5 and GPT-4 models ahead of OpenAI's deadline, and rotated provider keys."
 
-*Performance optimization angle:* I attacked latency from multiple angles. For MongoDB, I consolidated 6 redundant compound indexes down to 1 by analyzing actual query patterns — most of those indexes were never used. I split read traffic between primary and secondary replicas: critical operations (new messages, writes) stay on the primary for strong consistency, but context reads (loading conversation history) can tolerate eventual consistency and go to secondaries. That reduced primary DB load by 30-40%. I also tuned connection pool settings — increased maxPoolSize from 20 to 50 and added waitQueueTimeoutMS for fast-fail instead of indefinite queueing.
+**Result:** "Tool failures are now visible and alerting. The data layer stopped growing without limits, ~80 GB was reclaimed, and every collection has a TTL. Each traffic ramp has rollback gates. That groundwork is what made the November performance work in Story 3d possible to measure."
 
-For agent latency, I worked on prompt caching (reordered prompt structure to maximize OpenAI cache hits), token reduction (filtered context 76% smaller by removing unnecessary data), model upgrades (switched to faster inference models like gpt-5.4-mini), and architectural simplification (retired a multi-agent wrapper that added overhead, consolidated to single agent). The memory inheritance overhead went from 1,355 milliseconds to 167 milliseconds — an 88% reduction.
+### What's not mine (don't claim these)
+- **Welcome flow 9.3 s → 3.8 s, 60% cheaper; orchestration 14 s → 7.5 s; memory overhead 1,355 → 167 ms**: Ryan Canulla's work (CNAI-218, CNAI-50). If useful: "a teammate cut welcome-flow latency 59%" as a *team* result.
+- **MongoDB pool resize (20 → 50, waitQueueTimeoutMS)**: Dan Kennedy. My part was the pool metrics and the shared pool options.
+- **There is no LLM provider failover.** Circuit breakers wrap MCP tool calls only. Providers: OpenAI for agents, AWS Bedrock for the intent classifier.
+- **No measured "30–40% primary load reduction"** from secondary reads. That was a pre-deploy estimate. Say "moved observability reads off the primary."
 
-*Operational challenges angle:* The hardest part wasn't the code — it was figuring out how to operate AI workloads without historical data to guide capacity planning. I couldn't size connection pools based on averages because AI traffic spikes unpredictably and LLM latency varies wildly. My approach: instrumentation first, then iterative tuning. I built connection pool metrics (active, idle, wait queue depth) and monitored them in production, then tuned based on real data. I also implemented circuit breakers per LLM provider with fallback logic — when OpenAI degrades (rate limits, timeouts), we fail fast and don't exhaust connection pools.
-
-For cost visibility, the first week in production burned through budget quickly because we had no instrumentation. I built dashboards tracking token usage by endpoint, user, and provider. Now we can see cost hotspots within hours instead of weeks. The token reduction work (76% smaller contexts) saved significant monthly costs.
-
-*Observability angle:* I built this from scratch. 10+ Prometheus metrics covering tool call duration (with error_type labels), error rates, circuit breaker state, connection pool health, in-flight requests, active streams, service start time. Grafana dashboards with deployment annotations so we can correlate releases with performance changes. OpenTelemetry tracing where I inject trace_id and span_id into logs for end-to-end correlation. Alerting for tool-call error rate thresholds, circuit breaker trips, and connection pool exhaustion.
-
-**Result:** Agent latency dropped dramatically: welcome flow went from 9.3 seconds to 3.8 seconds (59% faster, 60% cheaper), and agent orchestration went from 14 seconds to 7.5 seconds (46% faster). MongoDB p99 latency went from 200ms to 100ms — 50% reduction. Memory inheritance overhead dropped 88%. We now have comprehensive observability — before this, cost was invisible, we couldn't diagnose failures, and we had no visibility into LLM provider health. After: token usage tracked by endpoint/user/provider, failures traced end-to-end, proactive alerts. The operational maturity we built means the platform can scale safely and we can catch problems before they become outages.
-
-### Bullet Recap
-
-- **Pain:** Production conversational AI platform launched. Slow (9-14s agent latency, 200ms MongoDB p99), opaque (no cost visibility, no performance metrics), unreliable (no circuit breakers, connection pool starvation risk). AI workloads behave differently from traditional APIs — unpredictable traffic, 10× latency variance, costs invisible without instrumentation.
-- **What I did:** Sustained infrastructure + performance work over 4 months (30+ tickets, 3-5/week). **Performance:** MongoDB (index consolidation 6→1, read-replica splitting, connection pool tuning 20→50); agent latency (prompt caching, 76% token reduction, model upgrades, architectural simplification). **Reliability:** Circuit breakers per provider, timeout tuning 30s→10s, readiness probes (MCP tool availability + breaker state), 5xx surfacing for pre-stream failures (was silently 200 OK), lazy tool loading with exponential backoff, client disconnects not treated as errors. **Observability:** 10+ Prometheus metrics, Grafana dashboards, OpenTelemetry tracing, alerting. **Operations:** Instrumentation-first approach (couldn't size on averages), iterative tuning based on production data.
-- **Result:** Agent latency 46-59% reduction (9.3s→3.8s, 14s→7.5s), MongoDB 50% faster (200ms→100ms p99), 88% overhead reduction (1,355ms→167ms), 60% cost reduction on welcome flow, 30-40% primary DB load reduction, comprehensive observability from scratch.
-
-### Technical Deep-Dives (for follow-up questions)
-
-**"How did you decide which MongoDB reads could go to secondaries?"**
-> "I analyzed each query type: new message writes and critical user state updates need strong consistency, so those stay on primary. But loading conversation history for context — that's append-only data where a few milliseconds of replication lag doesn't matter. The agent gets the messages from 10 seconds ago instead of 5 milliseconds ago — functionally identical. I also looked at read/write ratios: context reads are 70-80% of MongoDB traffic, so splitting those to secondaries gave huge relief to the primary."
-
-**"Why in-memory cache instead of Redis for the API modernization (Story 1), but Redis caching for AI Agent Platform?"**
-> "Different use cases. For the API modernization (Story 1), we were serving 8,000 rpm with deeply nested response objects. Redis would add network hop + serialization cost that would eat into latency gains — in-memory was faster. For AI Agent Platform, the cache use case is different: LLM call results and tool API responses that need to be shared across multiple agent instances. In-memory doesn't help because each instance has its own memory — you need a shared cache. Redis makes sense here because the cache hit benefit (avoiding a 2-second LLM call) is orders of magnitude larger than the Redis network hop (5-10ms)."
-
-**"How did you identify the 6 redundant MongoDB indexes?"**
-> "I used MongoDB's explain() output on real production queries and checked which indexes were actually being used. Turned out 5 of the 6 compound indexes had overlapping prefixes — MongoDB would always choose the first matching index and ignore the others. I consolidated them into one compound index that covered all the query patterns, then monitored for a week to make sure nothing broke. Removed indexes = less storage overhead, faster writes (fewer indexes to update per insert)."
-
-**"Tell me about the circuit breaker implementation."**
-> "Per-provider circuit breakers with configurable failure thresholds and timeout windows. If OpenAI returns 5 consecutive 429s or timeouts within 60 seconds, the circuit opens — we stop sending requests there and immediately try Anthropic instead. After a cooldown period (e.g., 30 seconds), we allow a single test request through (half-open state). If it succeeds, circuit closes and traffic resumes normally. If it fails, circuit stays open for another cooldown cycle. This prevents cascading failures where one degraded provider exhausts connection pools and takes down the whole service."
-
-**"What else made it production-ready beyond the headline wins?"**
-> "The small things compound. Readiness probes that validate MCP tool availability and circuit-breaker state, so a broken tool fails a health check instead of failing requests. Emitting 5xx for pre-stream failures — the service was swallowing failures as 200 OK, which is exactly how LLM problems hide: providers throttle or return garbage with a 200. Lazy-loaded MCP tools with background-eager loading and exponential backoff. Client disconnects treated as normal aborts instead of errors, so zombie streams didn't inflate error rates. TTL indexes so old telemetry ages out instead of growing unbounded, and I removed an unused vector-search capability rather than carrying its cost. Production-readiness is a pile of those small decisions."
-
-**"What was the biggest challenge operationally?"**
-> "Capacity planning without historical data. Traditional APIs: you can extrapolate from past traffic and size connection pools accordingly. AI agents: traffic spikes unpredictably (one viral social post = 50× traffic), sessions vary wildly in length (some 10 seconds, some 5 minutes), and LLM latency varies 10× depending on response length and provider load. You can't size on averages because connection pools don't degrade linearly — once exhausted, everything queues and cascades. My solution: start conservative (small pools, aggressive timeouts), instrument heavily (connection pool metrics, wait queue depth), and tune iteratively based on production data. That's the only way to operate AI workloads safely."
-
-### Interview Tips
-
-- **Lead with the 30-second executive summary** — let them decide which angle to dig into.
-- **Use specific numbers** — 46-59%, 50%, 88%, 30+ tickets, 4 months. Precision signals real work.
-- **Frame correctly: "infrastructure owner" within an existing architecture** — You didn't design the platform architecture, but you made the operational and performance decisions that made it production-ready.
-- **If they ask "Did you design the AI Agent Platform?":** "No - the platform was architecturally designed before I took over backend infrastructure. My ownership was making it production-ready through operational and performance decisions. The initial architecture was there; I made the decisions that determined whether it would be fast, reliable, and cost-effective in production."
-- **If they ask "who created the tickets?":** "My tech lead identifies problem areas based on user feedback and monitoring. I analyze the root cause, decide the technical approach, implement it, measure impact, and iterate. The person creating tickets identifies WHAT needs attention; I decide HOW to solve it. Those HOW decisions — which reads tolerate staleness, how to size connection pools without historical data, timeout values, circuit breaker thresholds — those are the operational decisions that made the platform production-ready."
-- **Connect to their scale:** For Meta: "At CarGurus scale (millions of users), I learned AI infrastructure challenges. At Meta scale (3B+ users), those challenges are amplified. The patterns I learned — instrumentation-first, iterative tuning, treating AI like external dependencies — will scale." For Stripe/Coinbase: "AI workloads fail differently than payment APIs, but the operational mindset is the same: instrument for observability, design for failure, tune based on production data."
-- **This is your most recent work** — it shows you're still doing hands-on, high-impact IC work right now, not coasting on past projects.
-- **What you own vs. what you don't:** You own operational excellence within an architectural frame. That's still Staff-level work - many Staff engineers make systems production-ready rather than designing them from scratch.
-
-### Connection to Other Stories
-
-- **Story 3 (MCP Server):** Builds on this — MCP was the 0→1, this is the production maturity and performance optimization
-- **Story 9 (AI Cross-Domain Validation):** Leverages this experience — understanding AI operational challenges informed the design
-- **Story 14 (Failure — Connection Starvation):** Lesson learned there directly applied here — sized connection pools for peak traffic, not averages
+### Likely Follow-Ups
+- *"How did you know 70% of failures were hidden?"* A spike (CNAI-375) sampled tool returns. Most failures were soft-error objects, and the exporter derived status only from thrown errors.
+- *"Why secondaries only for observability collections?"* Spans, logs, and scores tolerate seconds of staleness. Conversation memory must read what was just written, so it stays on the primary.
+- *"Did you design the platform?"* "I stood up its backend platform and I'm the backend tech lead. The agent and prompt design is the AI engineers' side."
 
 ---
 
@@ -497,6 +431,53 @@ For cost visibility, the first week in production burned through budget quickly 
 - **"Why deploy-time index creation?"** > "Ad-hoc index creation against production is un-versioned and unrepeatable — six months later nobody knows why the index exists or whether it's still needed. Deploy-time means the index is reviewed, versioned, and rolls out with the code that depends on it. Slightly more ceremony, but that's the point."
 - **"How did you know the index would fix it?"** > "explain() on the failing query patterns showed COLLSCAN over 71K+ docs. The compound indexes — spanType, entityName, resourceId+spanType — covered the actual filter/sort shapes. I validated on staging before production rollout."
 - **Arrowstreet connection:** "this is the data-platform reality — observability and data services are the same infrastructure."
+
+---
+
+## Story 3d: Performance Effort — CPU Throttling and a Framework Root Cause (Nov–Dec 2026)
+
+**Anchor:** Reliability, Performance & Scale · **LPs:** Dive Deep, Ownership, Insists on Highest Standards, Delivers Results
+**Best for:** All, and **the lead performance story**. Netflix (judgment + rigor), Stripe/Coinbase (production discipline), Nvidia (systems depth)
+**Use for:** "hardest performance problem," "debugging production," "when dependencies look fine but the system is slow," "how you validate a fix"
+
+### Executive Summary (30 seconds)
+> "We were ramping our AI shopping assistant toward 100% of traffic, and chat streams had a 27-second p95 even though every dependency looked fast. I found two separate problems. CPU throttling, from 4 Node.js processes on one core, I fixed with cores. Single-threaded event-loop stalls no amount of cores could fix. I reproduced the stalls with my own profiling tooling, traced them to our agent framework deep-cloning about 1,200 never-exported spans per chat turn, and proved it with a flag-controlled A/B before shipping. Chat p95 went from about 27 seconds to about 5, and the same pods now handle 1.9× the traffic."
+
+### STAR Spoken-Style
+
+**Situation:** "I'm the backend platform tech lead for CarGurus' AI shopping assistant. In November we were ramping from 30% to 50% of traffic toward 100%, and I owned the readiness gate for each step. The numbers weren't ready. Chat stream p95 was about 27 seconds, a third of streams took over 10 seconds, and users saw answers freeze mid-response. The confusing part was that every dependency looked fast. MongoDB's own server-side writes averaged 45 milliseconds, yet our app measured trace inserts at a 9-second p99."
+
+**Task:** "Find where the time was actually going and fix it before the next ramp. And without the easy answer of adding pods, which would have spread the problem thinner rather than fixed it."
+
+**Action:**
+- "The 9-second versus 45-millisecond gap told me the time was spent inside our process, waiting, not in the database. Our dashboard showed event-loop lag at p99, which hides a single long stall, so I added max-stall panels: about 5% of minutes had a stall over 5 seconds. I made those panels and alerts the rollback gates for every ramp step."
+- "I added a CPU-throttling metric. On a typical peak, about 54% of CPU periods were throttled, and 83% on the first day at 50% traffic; we were running 4 Node.js processes, 3 workers plus the primary, on one core. I raised pods to 4 cores, which took throttling to about 2% and cut streams over 10 seconds from 34% to 10%."
+- "In parallel, I went after the stalls, because I suspected they were single-threaded CPU work that cores wouldn't fix. I reproduced them on one isolated review-environment pod at 4 CPUs, with three pieces of tooling I built: a CPU profiler inside each worker whose profiles I read in Chrome DevTools, an event-loop stall logger recording what was in flight during each stall, and an instrumented build of the agent framework counting its deep-clone calls. That showed the framework deep-cloning the input and output of about 1,200 internal spans per chat turn, spans it never exports. Its sensitive-data filter was also trying to JSON-parse placeholder strings that could never parse."
+- "Before shipping, I proved it with a runtime-flag A/B on the same pod and the same load. Skipping the internal-span work more than doubled the turns completed, 141 to 308. Median turn time went from 9.4 to 4.1 seconds, and stalls over a second went from 175 to zero. The final fix patched the framework to skip cloning internal spans and replaced the filter with one that skips work it doesn't need. It got the longest stall down to about 200 milliseconds and time-to-first-byte p95 from about 700 to 90 milliseconds."
+- "Alongside, I cut write amplification: insert-only trace export eliminated trace updates, and I dropped a 79 GB collection after proving nothing read it."
+
+**Result:** "In production, chat p95 went from about 27 seconds to about 5. Streams over 10 seconds went from a third to essentially zero, stalls over 5 seconds disappeared, and trace insert p99 went from 9 seconds to 230 milliseconds. Database write commands per turn dropped 56%. The same 3 pods now handle 1.9× the daily traffic, and we're clear for 100%."
+
+**Lesson:** "When every dependency looks fast and the system is slow, the time is going to waiting, and per-call metrics can't see waiting. Two problems looked like one. Throttling was a capacity problem, and the stalls were single-threaded work no hardware fixes. And measure the max, not just p99, when one stall freezes every stream on the box."
+
+### Bullet Recap
+- **S:** Ramp to 100%. Chat p95 ~27 s, 34% of streams > 10 s, answers freezing. Dependencies looked fast (Mongo server-side 45 ms mean vs app-side insert p99 9 s).
+- **T:** Own the readiness gate; find the real time sink; don't just add pods.
+- **A:** Max-stall panels + ramp rollback gates → CPU-throttling metric (~54% peak, 83% worst day; 4 processes on 1 core) → 4 cores. In parallel: own profiling tooling on an isolated pod (in-worker CPU profiler, stall logger, instrumented framework) → deepClean of ~1,200 never-exported spans/turn + a filter parsing unparseable placeholders → runtime-flag A/B (turns 2.2×, median 9.4 → 4.1 s, stalls > 1 s 175 → 0) → patch + fast filter. Also insert-only writes and a 79 GB drop.
+- **R:** p95 ~27 → ~5 s; streams > 10 s 34% → ~0; stalls > 5 s → 0; insert p99 9.1 s → 0.23 s; writes/turn −56%; TTFB p95 (test) 698 → 90 ms; 1.9× traffic on the same pods.
+
+### Likely Follow-Ups
+- *"Why not just scale out?"* More pods spread the stalls across more boxes but keep them, at more cost. Cores were right for throttling. The stalls needed the root cause.
+- *"Why not worker threads?"* Removing the work beats moving it. Those spans were never exported, so cloning them was pure waste.
+- *"How did you find it?"* Reproduce first, on an isolated pod with production-like load. Then profile inside the workers (CPU profiles in DevTools), correlate stalls with in-flight requests, and count deep-clone calls in an instrumented build. Never theorize past the profile.
+- *"How did you know the fix worked before shipping?"* Same pod, same load, flag on vs off. A/B on the one variable.
+- *"What does 'chat p95' measure?"* Full SSE stream duration; the metric's top bucket is 30 s, so the "streams over 10 s" share is the exact number. TTFB came from the load test (698 → 90 ms p95), and adding a production TTFB metric is a follow-up.
+- *"How did you separate the effects in production?"* Two rollouts (Dec 3: cores + scorer stop; Dec 9: insert-only + stall fix), with metrics normalized per chat turn because traffic rose from 30% to 50% during the work.
+
+### Interview Tips
+- Lead with the 30-second summary; the "two problems looked like one" line is the hook.
+- Be precise about the timeline: the profiling ran **in parallel** with the cores change, not because the cores failed. Root cause found and A/B-validated Dec 3, the same day the cores PR merged.
+- The profiler and stall logger were throwaway diagnostic tooling (never merged). That's fine: say "I built diagnostic tooling to reproduce it."
 
 ---
 
