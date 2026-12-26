@@ -401,7 +401,7 @@ You already use GraphQL (Netflix DGS) elsewhere, so this is a natural question. 
 ### Likely Follow-Ups
 - *"How did you know 70% of failures were hidden?"* A spike (CNAI-375) sampled tool returns. Most failures were soft-error objects, and the exporter derived status only from thrown errors.
 - *"Why secondaries only for observability collections?"* Spans, logs, and scores tolerate seconds of staleness. Conversation memory must read what was just written, so it stays on the primary.
-- *"Did you design the platform?"* "I stood up its backend platform and I'm the backend tech lead. The agent and prompt design is the AI engineers' side."
+- *"Did you design the platform?"* "I set up its infrastructure and I'm the backend platform tech lead. I didn't write the original application code, and the agent and prompt design is the AI engineers' side."
 
 ---
 
@@ -439,10 +439,10 @@ You already use GraphQL (Netflix DGS) elsewhere, so this is a natural question. 
 
 **Anchor:** Reliability, Performance & Scale · **LPs:** Dive Deep, Ownership, Insists on Highest Standards, Delivers Results
 **Best for:** All, and **the lead performance story**. Netflix (judgment + rigor), Stripe/Coinbase (production discipline), Nvidia (systems depth)
-**Use for:** "hardest performance problem," "debugging production," "when dependencies look fine but the system is slow," "how you validate a fix"
+**Use for:** "hardest performance problem," "debugging production," "when dependencies look fine but the system is slow," "how you validate a fix," "how you use AI in unfamiliar territory" (see AI Angle)
 
 ### Executive Summary (30 seconds)
-> "We were ramping our AI shopping assistant toward 100% of traffic, and chat streams had a 27-second p95 even though every dependency looked fast. I found two separate problems. CPU throttling, from 4 Node.js processes on one core, I fixed with cores. Single-threaded event-loop stalls no amount of cores could fix. I reproduced the stalls with my own profiling tooling, traced them to our agent framework deep-cloning about 1,200 never-exported spans per chat turn, and proved it with a flag-controlled A/B before shipping. Chat p95 went from about 27 seconds to about 5, and the same pods now handle 1.9× the traffic."
+> "We were ramping our AI shopping assistant toward 100% of traffic, and chat streams had a 27-second p95 even though every dependency looked fast. I found two separate problems. CPU throttling, from 4 Node.js processes on one core, I fixed with cores. Single-threaded event-loop stalls no amount of cores could fix. I couldn't attach a profiler to our Kubernetes pods, so I directed AI to build in-app measurement tooling, reproduced the stalls, traced them to our agent framework deep-cloning about 1,200 never-exported spans per chat turn, and proved it with a flag-controlled A/B before shipping. Chat p95 went from about 27 seconds to about 5, and the same pods now handle 1.9× the traffic."
 
 ### STAR Spoken-Style
 
@@ -453,7 +453,7 @@ You already use GraphQL (Netflix DGS) elsewhere, so this is a natural question. 
 **Action:**
 - "The 9-second versus 45-millisecond gap told me the time was spent inside our process, waiting, not in the database. Our dashboard showed event-loop lag at p99, which hides a single long stall, so I added max-stall panels: about 5% of minutes had a stall over 5 seconds. I made those panels and alerts the rollback gates for every ramp step."
 - "I added a CPU-throttling metric. On a typical peak, about 54% of CPU periods were throttled, and 83% on the first day at 50% traffic; we were running 4 Node.js processes, 3 workers plus the primary, on one core. I raised pods to 4 cores, which took throttling to about 2% and cut streams over 10 seconds from 34% to 10%."
-- "In parallel, I went after the stalls, because I suspected they were single-threaded CPU work that cores wouldn't fix. I reproduced them on one isolated review-environment pod at 4 CPUs, with three pieces of tooling I built: a CPU profiler inside each worker whose profiles I read in Chrome DevTools, an event-loop stall logger recording what was in flight during each stall, and an instrumented build of the agent framework counting its deep-clone calls. That showed the framework deep-cloning the input and output of about 1,200 internal spans per chat turn, spans it never exports. Its sensitive-data filter was also trying to JSON-parse placeholder strings that could never parse."
+- "In parallel, I went after the stalls, because I suspected they were single-threaded CPU work that cores wouldn't fix. I reproduced them on one isolated review-environment pod at 4 CPUs, and since I couldn't attach a profiler to the pods directly, I had AI build three measurement tools that ran inside the app: a CPU profiler inside each worker whose profiles I read in Chrome DevTools, an event-loop stall logger recording what was in flight during each stall, and an instrumented build of the agent framework counting its deep-clone calls. That showed the framework deep-cloning the input and output of about 1,200 internal spans per chat turn, spans it never exports. Its sensitive-data filter was also trying to JSON-parse placeholder strings that could never parse."
 - "Before shipping, I proved it with a runtime-flag A/B on the same pod and the same load. Skipping the internal-span work more than doubled the turns completed, 141 to 308. Median turn time went from 9.4 to 4.1 seconds, and stalls over a second went from 175 to zero. The final fix patched the framework to skip cloning internal spans and replaced the filter with one that skips work it doesn't need. It got the longest stall down to about 200 milliseconds and time-to-first-byte p95 from about 700 to 90 milliseconds."
 - "Alongside, I cut write amplification: insert-only trace export eliminated trace updates, and I dropped a 79 GB collection after proving nothing read it."
 
@@ -461,10 +461,21 @@ You already use GraphQL (Netflix DGS) elsewhere, so this is a natural question. 
 
 **Lesson:** "When every dependency looks fast and the system is slow, the time is going to waiting, and per-call metrics can't see waiting. Two problems looked like one. Throttling was a capacity problem, and the stalls were single-threaded work no hardware fixes. And measure the max, not just p99, when one stall freezes every stream on the box."
 
+### AI Angle: Unfamiliar Runtime, Evidence-First (~45 seconds)
+
+> "I'd set up this service's infrastructure, but not its application code, and my depth is in Java and distributed systems, not Node's runtime. Before full rollout, I noticed that conversations kept freezing for about five seconds, even when traffic was low. CPU usage looked fine, so nobody suspected it. I used AI to help me understand how the app ran and to add logging inside the processes, because I couldn't attach a profiler to the pods. Then I added a CPU-throttling metric, and it showed 54% throttling at peak: four Node processes were sharing one core, in a config nobody had looked at in about a year. We moved to four cores, throttling fell to about 2%, and streams over 10 seconds went from 34% to 10%. The freezes themselves turned out to be a second problem, in the framework's own code, which I proved with an A/B before shipping the fix. AI got me through an unfamiliar codebase faster, and production data gave me the answers."
+
+- **AI's part:** mapping the codebase and process model, explaining Node's behavior, writing the measurement tools.
+- **My part:** starting from metrics, deciding what to measure, requiring evidence for each hypothesis, the A/B, and the rollout.
+- **State the gap once, as background, then move on.** Don't say "I don't know much about Node."
+- **Don't say the core change "cut latency in half."** It took p95 from 27.2 to 20.1 s (about 26%), and traffic and other changes moved in the same window. The drop to ~5 s came with the Dec 9 release. Use throttling and streams over 10 s.
+- *"You owned the infrastructure, so how did you not know it had one core?"* "I set up the data stores, model access, and secrets. The app's process model and CPU setting came with the original application setup, which I hadn't done. CPU usage looked healthy and we had no throttling metric, so for about a year nothing pointed at it. The stalls made me look. The lesson I took is that usage can look fine while you're being throttled, so now we measure throttling directly."
+- **Keep the two problems separate.** The stalls *led* me to the throttling, but throttling didn't *cause* them. The clue was that they happened at low traffic too, and they barely moved after the core change.
+
 ### Bullet Recap
 - **S:** Ramp to 100%. Chat p95 ~27 s, 34% of streams > 10 s, answers freezing. Dependencies looked fast (Mongo server-side 45 ms mean vs app-side insert p99 9 s).
 - **T:** Own the readiness gate; find the real time sink; don't just add pods.
-- **A:** Max-stall panels + ramp rollback gates → CPU-throttling metric (~54% peak, 83% worst day; 4 processes on 1 core) → 4 cores. In parallel: own profiling tooling on an isolated pod (in-worker CPU profiler, stall logger, instrumented framework) → deepClean of ~1,200 never-exported spans/turn + a filter parsing unparseable placeholders → runtime-flag A/B (turns 2.2×, median 9.4 → 4.1 s, stalls > 1 s 175 → 0) → patch + fast filter. Also insert-only writes and a 79 GB drop.
+- **A:** Max-stall panels + ramp rollback gates → CPU-throttling metric (~54% peak, 83% worst day; 4 processes on 1 core) → 4 cores. In parallel: AI-built measurement tooling (my direction) on an isolated pod (in-worker CPU profiler, stall logger, instrumented framework) → deepClean of ~1,200 never-exported spans/turn + a filter parsing unparseable placeholders → runtime-flag A/B (turns 2.2×, median 9.4 → 4.1 s, stalls > 1 s 175 → 0) → patch + fast filter. Also insert-only writes and a 79 GB drop.
 - **R:** p95 ~27 → ~5 s; streams > 10 s 34% → ~0; stalls > 5 s → 0; insert p99 9.1 s → 0.23 s; writes/turn −56%; TTFB p95 (test) 698 → 90 ms; 1.9× traffic on the same pods.
 
 ### Likely Follow-Ups
@@ -478,7 +489,7 @@ You already use GraphQL (Netflix DGS) elsewhere, so this is a natural question. 
 ### Interview Tips
 - Lead with the 30-second summary; the "two problems looked like one" line is the hook.
 - Be precise about the timeline: the profiling ran **in parallel** with the cores change, not because the cores failed. Root cause found and A/B-validated Dec 3, the same day the cores PR merged.
-- The profiler and stall logger were throwaway diagnostic tooling (never merged). That's fine: say "I built diagnostic tooling to reproduce it."
+- The profiler and stall logger were throwaway diagnostic tooling (never merged). Say "I directed AI to build diagnostic tooling," not "I built a profiler," and be able to explain what each tool measured.
 
 ---
 
@@ -864,6 +875,10 @@ Not "I orchestrate agents and review output" — that's table stakes. The signal
 
 **The recurring pattern (the "how do you catch AI errors" framework):**
 AI's failure modes here are consistent — scope too broad or invented work; assumed platform capabilities that were never verified; shortcuts that miss edge cases; overstated operational risk; and inferring production state from code instead of requiring runtime evidence. My checks follow the same list: what's confirmed vs. suggested, what edge cases does the shortcut drop, and what does production actually say.
+
+### AI in Unfamiliar Territory
+
+For "how do you use AI on something you don't know well," use the **AI Angle in Story 3d**: AI helped me understand a Node.js app outside my background and wrote the in-process logging, and a new throttling metric exposed 4 processes on 1 core. It's the counterpart to the overrides above: AI sped up the investigation, and production data decided the fix.
 
 ### Known Risks — Have These Answers Ready
 
