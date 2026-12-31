@@ -1,5 +1,7 @@
 # Interview Playbook — Patterns, Data Structures & Tricks
 
+> **Priorities and basics: start with [core_basics.md](core_basics.md).** Use this file for templates and tricks.
+>
 > Quick-reference for staff+ level SWE interviews. Organized by **pattern** first, **data structure** second.
 
 ---
@@ -61,7 +63,7 @@
 20. [Minor Patterns & One-Trick Techniques](#minor-patterns--one-trick-techniques)
     - Boyer-Moore voting, Kadane's, Dutch National Flag, reservoir sampling
     - Bucket sort, next permutation, Trie + wildcard DFS
-21. **Java Reference** → moved to [java_reference.md](java_reference.md)
+21. **Java Reference** → moved to [java_playbook.md](../languages/java_playbook.md)
     - Common Java pitfalls, data structures, concurrency
 
 ---
@@ -2159,7 +2161,7 @@ return pq.peek()[0];
 ### Key Problems
 | Problem | Pattern |
 |---|---|
-| LC 215 (Kth Largest) | Max-heap of size k (evict smallest) |
+| LC 215 (Kth Largest) | Min-heap of size k (evict smallest) |
 | LC 347 (Top K Frequent) | Frequency map + min-heap |
 | LC 295 (Find Median) | Two heaps (max + min) |
 | LC 23 (Merge K Sorted) | Min-heap of heads |
@@ -2564,4 +2566,4 @@ boolean search(TrieNode node, String word, int i) {
 
 ---
 
-> **Java-specific reference** (data structures, concurrency, common pitfalls) has been moved to [java_reference.md](java_reference.md).
+> **Java-specific reference** (data structures, concurrency, common pitfalls) has been moved to [java_playbook.md](../languages/java_playbook.md).

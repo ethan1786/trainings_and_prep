@@ -1,5 +1,7 @@
 # LeetCode Study Plan for Staff/Principal SWE Interviews
 
+> **Don't do all of these.** [core_basics.md](core_basics.md) sorts every problem here into must, good to have, and optional. Use this file for the full list and the review exams.
+
 **Target companies:** Airbnb, Circle, Coinbase, Datadog, Figma, Netflix, OpenAI, Pinterest, Stripe
 **Difficulty focus:** Medium (primary), select Hard (frequently asked)
 **Time estimate:** ~4 weeks at 2–3 problems/day (~55 problems total)

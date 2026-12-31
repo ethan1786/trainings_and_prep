@@ -40,6 +40,8 @@ interview_prep/
 │       └── examples/           — worked problems (+ coinbase/, openai/ sets)
 │
 ├── coding/
+│   ├── core_basics.md          — START HERE: priorities + basics for 12 core topics
+│   ├── ai_era_coding.md        — explaining the why, AI-assisted rounds
 │   ├── patterns.md             — patterns + data structures (was technical_playbook.md)
 │   ├── lc_quickref.md          — "what pattern is this?" skim sheet
 │   ├── study_plan.md
